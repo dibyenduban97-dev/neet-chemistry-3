@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEET Chemistry Practice Test — 25 Questions</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f4f7fb; color: #1f2937; padding: 20px; line-height: 1.5; }
+    .container { max-width: 840px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; }
+    header { background: #1e3a8a; color: #fff; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { font-size: 1.35rem; font-weight: 700; }
+    header p { font-size: 0.9rem; opacity: 0.92; }
+    .timer-box { background: #dc2626; color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 1.1rem; display: none; font-variant-numeric: tabular-nums; }
+    .section { padding: 24px; }
+    .start-box { text-align: center; padding: 40px 20px; }
+    .start-box h2 { margin-bottom: 12px; color: #1e3a8a; }
+    .start-box p { margin-bottom: 20px; color: #4b5563; }
+    .start-box input { width: 100%; max-width: 340px; padding: 12px 14px; font-size: 1rem; border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 16px; outline: none; }
+    .start-box input:focus { border-color: #2563eb; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 12px 28px; font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-submit { background: #16a34a; width: 100%; padding: 14px; font-size: 1.1rem; margin-top: 20px; }
+    .btn-submit:hover { background: #15803d; }
+    .q-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .q-tag { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; text-transform: uppercase; }
+    .q-text { font-weight: 600; font-size: 1.02rem; margin-bottom: 12px; }
+    .options label { display: block; background: #fff; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+    .options label:hover { border-color: #2563eb; background: #eff6ff; }
+    .options input { margin-right: 10px; }
+    .result-banner { background: #eff6ff; border: 2px solid #2563eb; border-radius: 10px; padding: 20px; text-align: center; margin-bottom: 24px; }
+    .result-banner h2 { color: #1e3a8a; font-size: 1.55rem; margin-bottom: 6px; }
+    .explanation { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 0.92rem; background: #f1f5f9; border-left: 4px solid #64748b; }
+    .correct-card { border-color: #22c55e; background: #f0fdf4; }
+    .wrong-card { border-color: #ef4444; background: #fef2f2; }
+    .badge-correct { color: #15803d; font-weight: 700; }
+    .badge-wrong { color: #b91c1c; font-weight: 700; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>NEET Chemistry Practice Test</h1>
+        <p id="student-label">25 Questions • Easy to Moderate • 01:30:00</p>
+      </div>
+      <div class="timer-box" id="timer">01:30:00</div>
+    </header>
+
+    <div class="section start-box" id="start-screen">
+      <h2>Enter Your Name to Start</h2>
+      <p>Syllabus: Mole Concept, History of Periodic Table, Atomic &amp; Ionic Radius, Electronegativity, Ionization Enthalpy, Electronic Configuration &amp; Quantum Numbers.<br /><strong>The 1 hour 30 minute timer starts automatically as soon as you enter the test.</strong></p>
+      <input type="text" id="student-name" placeholder="Enter student full name" autocomplete="name" />
+      <br />
+      <button class="btn" type="button" onclick="startTest()">Start Test</button>
+    </div>
+
+    <div class="section hidden" id="quiz-screen">
+      <form id="quiz-form"></form>
+      <button class="btn btn-submit" type="button" onclick="submitTest()">Submit Test</button>
+    </div>
+
+    <div class="section hidden" id="result-screen">
+      <div class="result-banner">
+        <h2 id="score-heading">Score: 0 / 25</h2>
+        <p id="score-details"></p>
+      </div>
+      <div id="review-container"></div>
+      <button class="btn" type="button" onclick="location.reload()">Retake Test</button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_SECONDS = 90 * 60; // 1 hour 30 minutes
+
+    const questions = [
+      { topic: "Mole Concept", q: "1. How many moles are present in 88 g of CO₂? (C = 12, O = 16)", options: ["1 mol", "2 mol", "3 mol", "4 mol"], ans: 1, exp: "Molar mass of CO₂ = 44 g/mol. Moles = 88 / 44 = 2 mol." },
+      { topic: "Mole Concept", q: "2. What is the volume occupied by 0.5 mole of O₂ gas at STP?", options: ["5.6 L", "11.2 L", "22.4 L", "44.8 L"], ans: 1, exp: "1 mol gas at STP = 22.4 L, so 0.5 mol = 11.2 L." },
+      { topic: "Mole Concept", q: "3. Number of atoms present in 18 g of H₂O is approximately:", options: ["6.02 × 10²³", "1.20 × 10²⁴", "1.81 × 10²⁴", "3.01 × 10²³"], ans: 2, exp: "18 g H₂O = 1 mol molecules = 3 mol atoms ≈ 3 × 6.022 × 10²³ = 1.81 × 10²⁴." },
+      { topic: "Mole Concept", q: "4. Which sample contains the largest number of molecules?", options: ["1 g H₂", "1 g O₂", "1 g N₂", "1 g CO₂"], ans: 0, exp: "Moles = mass / molar mass; H₂ has the smallest molar mass (2 g/mol), so 1 g gives the most moles and molecules." },
+      { topic: "History of Periodic Table", q: "5. Döbereiner's Law of Triads failed mainly because:", options: ["It used atomic numbers", "Only a few elements formed valid triads", "It ignored noble gases", "It grouped metals with non-metals"], ans: 1, exp: "Only a limited number of known elements fit the triad atomic-mass averaging rule." },
+      { topic: "History of Periodic Table", q: "6. Newlands' Law of Octaves worked reasonably well up to:", options: ["Sodium", "Calcium", "Iron", "Bromine"], ans: 1, exp: "Octaves broke down after calcium (Z = 20) as heavier elements were placed." },
+      { topic: "History of Periodic Table", q: "7. Mendeleev left gaps in his periodic table primarily to:", options: ["Separate isotopes", "Accommodate undiscovered elements with matching properties", "Group actinoids separately", "Balance lanthanoid contraction"], ans: 1, exp: "He predicted properties of eka-boron, eka-aluminium, and eka-silicon for empty slots." },
+      { topic: "History of Periodic Table", q: "8. Moseley's X-ray work established periodicity as a function of:", options: ["Mass number", "Atomic number", "Neutron count", "Atomic radius"], ans: 1, exp: "The Modern Periodic Law orders elements by increasing atomic number (Z)." },
+      { topic: "Atomic & Ionic Radius", q: "9. Across Period 2 from Li to F, covalent radius generally:", options: ["Increases", "Decreases", "Stays unchanged", "Peaks at Boron"], ans: 1, exp: "Effective nuclear charge rises across a period while electrons fill the same valence shell." },
+      { topic: "Atomic & Ionic Radius", q: "10. Among N³⁻, O²⁻, F⁻, and Mg²⁺, which has the smallest radius?", options: ["N³⁻", "O²⁻", "F⁻", "Mg²⁺"], ans: 3, exp: "All four are isoelectronic (10 e⁻); Mg²⁺ has the highest nuclear charge (Z = 12), pulling electrons closest." },
+      { topic: "Atomic & Ionic Radius", q: "11. Compared to a neutral Cl atom, Cl⁻ has a larger radius because:", options: ["It gains a shell", "Electron-electron repulsion increases with same Z", "Nuclear charge decreases", "It becomes covalent"], ans: 1, exp: "Adding an electron increases repulsion in the valence shell for the same nuclear charge." },
+      { topic: "Electronegativity", q: "12. Which element has the highest electronegativity on the Pauling scale?", options: ["Oxygen", "Chlorine", "Fluorine", "Nitrogen"], ans: 2, exp: "Fluorine is the most electronegative element (~3.98 on the Pauling scale)." },
+      { topic: "Electronegativity", q: "13. Electronegativity generally ________ down Group 17 (halogens).", options: ["Increases", "Decreases", "Remains constant", "Fluctuates randomly"], ans: 1, exp: "Larger atomic radius and stronger shielding reduce attraction for bonding electrons down the group." },
+      { topic: "Electronegativity", q: "14. Which pair shows the correct electronegativity comparison?", options: ["S > O", "Cl > F", "N > P", "B > C"], ans: 2, exp: "Nitrogen (2nd period) is more electronegative than phosphorus (3rd period)." },
+      { topic: "Ionization Enthalpy", q: "15. First ionization enthalpy is generally highest for:", options: ["Alkali metals", "Halogens", "Noble gases", "Alkaline earth metals"], ans: 2, exp: "Closed-shell noble gas configurations require the most energy to remove an electron." },
+      { topic: "Ionization Enthalpy", q: "16. Why is ΔiH₁ of Be (Z = 4) greater than that of B (Z = 5)?", options: ["B has higher Z_eff", "Be has a filled 2s² subshell while B removes a 2p electron", "Be has a smaller radius", "2p penetrates deeper than 2s"], ans: 1, exp: "Removing a higher-energy, better-shielded 2p electron from B takes less energy than removing a 2s² electron from Be." },
+      { topic: "Ionization Enthalpy", q: "17. For an element, the sharpest jump usually occurs between ΔiH₁ and ΔiH₂ when it is a:", options: ["Noble gas", "Halogen", "Alkali metal", "Chalcogen"], ans: 2, exp: "After losing its single ns¹ valence electron, an alkali metal exposes a noble-gas core." },
+      { topic: "Electronic Configuration", q: "18. Ground-state electronic configuration of Cu (Z = 29) ends with:", options: ["3d⁹ 4s²", "3d¹⁰ 4s¹", "3d⁸ 4s² 4p¹", "3d¹⁰ 4s⁰"], ans: 1, exp: "Copper adopts 3d¹⁰ 4s¹ due to exchange and symmetry stabilization of a full 3d subshell." },
+      { topic: "Electronic Configuration", q: "19. Which rule dictates that degenerate orbitals get singly occupied with parallel spins first?", options: ["Aufbau principle", "Pauli exclusion principle", "Hund's rule", "(n + l) rule"], ans: 2, exp: "Hund's rule of maximum multiplicity minimizes electron-electron repulsion." },
+      { topic: "Electronic Configuration", q: "20. According to the (n + l) rule, which subshell fills before 4d?", options: ["5p", "5s", "4f", "6s"], ans: 1, exp: "5s has (n + l) = 5 + 0 = 5, whereas 4d has 4 + 2 = 6." },
+      { topic: "Electronic Configuration", q: "21. The valence configuration of a Group 16 element in Period 3 is:", options: ["3s² 3p³", "3s² 3p⁴", "3s² 3p⁵", "3s² 3p⁶"], ans: 1, exp: "Period 3, Group 16 (sulfur) has ns² np⁴ = 3s² 3p⁴." },
+      { topic: "Quantum Numbers", q: "22. Which set of quantum numbers is NOT permissible?", options: ["n=3, l=2, m=0, s=+1/2", "n=2, l=1, m=-1, s=-1/2", "n=2, l=2, m=0, s=+1/2", "n=4, l=0, m=0, s=+1/2"], ans: 2, exp: "Azimuthal quantum number l must satisfy 0 ≤ l ≤ n - 1; for n = 2, l = 2 is invalid." },
+      { topic: "Quantum Numbers", q: "23. How many orbitals are present in the n = 3 shell?", options: ["3", "6", "9", "18"], ans: 2, exp: "Total orbitals in shell n = n²; for n = 3, 3² = 9 orbitals." },
+      { topic: "Quantum Numbers", q: "24. The magnetic quantum number (m) for a d-subshell (l = 2) can take:", options: ["3 values", "5 values", "7 values", "9 values"], ans: 1, exp: "Number of m values = 2l + 1 = 2(2) + 1 = 5 (-2, -1, 0, +1, +2)." },
+      { topic: "Quantum Numbers", q: "25. Number of radial nodes in a 3p orbital is:", options: ["0", "1", "2", "3"], ans: 1, exp: "Radial nodes = n - l - 1 = 3 - 1 - 1 = 1." }
+    ];
+
+    let studentName = "";
+    let timeLeft = TOTAL_SECONDS;
+    let timerInterval = null;
+    let submitted = false;
+
+    function formatTime(secs) {
+      const h = String(Math.floor(secs / 3600)).padStart(2, "0");
+      const m = String(Math.floor((secs % 3600) / 60)).padStart(2, "0");
+      const s = String(secs % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function startTest() {
+      const input = document.getElementById("student-name");
+      const name = input.value.trim();
+      if (!name) {
+        alert("Please enter your name first.");
+        input.focus();
+        return;
+      }
+      studentName = name;
+      timeLeft = TOTAL_SECONDS;
+      submitted = false;
+
+      document.getElementById("student-label").textContent = `Student: ${studentName} • 25 Questions • 01:30:00`;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+
+      const timerEl = document.getElementById("timer");
+      timerEl.textContent = formatTime(timeLeft);
+      timerEl.style.display = "block";
+
+      renderQuestions();
+      startTimer();
+    }
+
+    function renderQuestions() {
+      const form = document.getElementById("quiz-form");
+      form.innerHTML = questions.map((item, idx) => `
+        <div class="q-card">
+          <div class="q-tag">${item.topic}</div>
+          <div class="q-text">${item.q}</div>
+          <div class="options">
+            ${item.options.map((opt, oIdx) => `
+              <label>
+                <input type="radio" name="q${idx}" value="${oIdx}" />
+                ${opt}
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          submitTest();
+          return;
+        }
+        timeLeft -= 1;
+        document.getElementById("timer").textContent = formatTime(timeLeft);
+      }, 1000);
+    }
+
+    function submitTest() {
+      if (submitted) return;
+      submitted = true;
+      clearInterval(timerInterval);
+
+      let score = 0;
+      const reviewHtml = questions.map((item, idx) => {
+        const checked = document.querySelector(`input[name="q${idx}"]:checked`);
+        const userAns = checked ? parseInt(checked.value, 10) : -1;
+        const ok = userAns === item.ans;
+        if (ok) score += 1;
+
+        return `
+          <div class="q-card ${ok ? "correct-card" : "wrong-card"}">
+            <div class="q-tag">${item.topic}</div>
+            <div class="q-text">${item.q}</div>
+            <p>
+              Your Answer: <strong>${userAns === -1 ? "Not Attempted" : item.options[userAns]}</strong>
+              &nbsp;|&nbsp;
+              <span class="${ok ? "badge-correct" : "badge-wrong"}">${ok ? "Correct" : "Incorrect"}</span>
+            </p>
+            <p>Correct Answer: <strong>${item.options[item.ans]}</strong></p>
+            <div class="explanation"><strong>Explanation:</strong> ${item.exp}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("timer").style.display = "none";
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("score-heading").textContent = `${studentName}: ${score} / ${questions.length}`;
+      document.getElementById("score-details").textContent = `Accuracy: ${Math.round((score / questions.length) * 100)}% • Answer key and explanations below.`;
+      document.getElementById("review-container").innerHTML = reviewHtml;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
